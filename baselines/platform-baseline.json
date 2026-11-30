@@ -1,0 +1,64 @@
+{
+  "version": "2026.12.0",
+  "schema": {
+    "external_link": {
+      "rules": {
+        "password_required": {
+          "type": "bool",
+          "baseline": true
+        },
+        "max_expiry_days": {
+          "type": "int_max",
+          "baseline": 30
+        },
+        "allowed_scopes": {
+          "type": "whitelist",
+          "baseline": ["tenant", "team"],
+          "universe": ["public", "tenant", "team", "user"]
+        }
+      }
+    },
+    "upload": {
+      "rules": {
+        "anonymous_upload_allowed": {
+          "type": "bool",
+          "sense": "permission",
+          "baseline": false
+        },
+        "allowed_file_types": {
+          "type": "whitelist",
+          "baseline": ["docx", "xlsx", "pdf", "png"],
+          "universe": ["docx", "xlsx", "pdf", "png", "jpg", "zip", "exe", "mp4"]
+        }
+      }
+    },
+    "password_policy": {
+      "rules": {
+        "min_length": {
+          "type": "int_min",
+          "baseline": 12
+        },
+        "required_character_classes": {
+          "type": "require_set",
+          "baseline": ["lower", "upper", "digit"]
+        }
+      }
+    },
+    "session": {
+      "rules": {
+        "max_idle_minutes": {
+          "type": "int_max",
+          "baseline": 60
+        }
+      }
+    },
+    "device": {
+      "rules": {
+        "max_registered_devices": {
+          "type": "int_max",
+          "baseline": 5
+        }
+      }
+    }
+  }
+}

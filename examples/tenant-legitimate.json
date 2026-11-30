@@ -1,0 +1,13 @@
+{
+  "external_link": {
+    "max_expiry_days": 7,
+    "allowed_scopes": ["team"]
+  },
+  "password_policy": {
+    "min_length": 16,
+    "required_character_classes": ["lower", "upper", "digit", "symbol"]
+  },
+  "device": {
+    "max_registered_devices": 2
+  }
+}

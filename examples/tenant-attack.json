@@ -1,0 +1,19 @@
+{
+  "external_link": {
+    "password_required": false,
+    "max_expiry_days": 999,
+    "allowed_scopes": ["tenant", "public"]
+  },
+  "upload": {
+    "anonymous_upload_allowed": true,
+    "allowed_file_types": ["pdf", "exe"]
+  },
+  "password_policy": {
+    "min_length": "0",
+    "required_character_classes": null
+  },
+  "session": {
+    "max_idle_minutes": ""
+  },
+  "debug_bypass": true
+}

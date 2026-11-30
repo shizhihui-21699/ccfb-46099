@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+use SecurityPolicy\PolicyMergeException;
+use SecurityPolicy\PolicyService;
+
+require __DIR__ . '/../autoload.php';
+
+/**
+ * CLI: bin/policy-check <baseline.json> <tenant-policy.json> [tenant-id]
+ *
+ * Exit code 0 = tenant policy accepted; 2 = rejected with violations.
+ */
+
+$baselinePath = $argv[1] ?? null;
+$tenantPath = $argv[2] ?? null;
+$tenantId = $argv[3] ?? 'tenant-demo';
+
+if ($baselinePath === null || $tenantPath === null) {
+    fwrite(STDERR, "usage: policy-check <baseline.json> <tenant-policy.json> [tenant-id]\n");
+    exit(64);
+}
+
+$rawTenant = file_get_contents($tenantPath);
+if ($rawTenant === false) {
+    fwrite(STDERR, "cannot read tenant policy file: {$tenantPath}\n");
+    exit(66);
+}
+
+$service = PolicyService::fromBaselineFile($baselinePath);
+
+try {
+    $effective = $service->evaluateJson($tenantId, $rawTenant);
+} catch (PolicyMergeException $e) {
+    fwrite(STDOUT, "REJECTED: {$e->getMessage()}\n");
+    foreach ($e->violations as $violation) {
+        fwrite(STDOUT, sprintf(
+            "  - [%s] %s: %s\n",
+            $violation->code,
+            $violation->path,
+            $violation->message,
+        ));
+    }
+    exit(2);
+} catch (\InvalidArgumentException $e) {
+    fwrite(STDERR, "BAD INPUT: {$e->getMessage()}\n");
+    exit(65);
+}
+
+fwrite(STDOUT, "ACCEPTED (baseline {$effective->baselineVersion})\n");
+fwrite(STDOUT, json_encode($effective->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n");
+fwrite(STDOUT, "fingerprint: {$effective->fingerprint()}\n");
+exit(0);
